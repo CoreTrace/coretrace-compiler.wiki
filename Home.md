@@ -22,6 +22,8 @@ It keeps Clang-compatible CLI behavior while adding runtime diagnostics for memo
   - virtual call diagnostics
 - Link the instrumentation runtime automatically when `--instrument` is enabled
 
+Supported on Linux, macOS and Windows, against LLVM 16 to 20.
+
 ## Recommended Reading Order
 
 1. [[Getting Started]]
@@ -31,6 +33,11 @@ It keeps Clang-compatible CLI behavior while adding runtime diagnostics for memo
 5. [[Toolchain Detection]]
 6. [[Testing and Validation]]
 7. [[Troubleshooting]]
+
+Platform and language specifics:
+
+- [[Windows Support]]
+- [[Objective-C Support]]
 
 ## Quick Commands
 
@@ -42,5 +49,8 @@ It keeps Clang-compatible CLI behavior while adding runtime diagnostics for memo
 ./build/cc --instrument --ct-modules=trace,alloc,bounds hello.c -o hello_inst
 
 # LLVM IR in memory (stdout)
-./build/cc --in-mem -emit-llvm hello.c
+./build/cc --in-mem -S -emit-llvm hello.c
+
+# Version
+./build/cc --version
 ```

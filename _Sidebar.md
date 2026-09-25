@@ -16,6 +16,10 @@
 - [[Runtime Library]]
 - [[Auto-Free GC]]
 
+**Platforms**
+- [[Windows Support]]
+- [[Objective-C Support]]
+
 **Developer**
 - [[API Reference]]
 - [[Integration Guide]]

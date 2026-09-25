@@ -7,12 +7,14 @@ The design goal is fidelity to Clang driver behavior while allowing controlled i
 
 | Component | Location | Responsibility |
 |----------|----------|----------------|
-| CLI parsing | `src/cli/` | Parse `--help`, `--instrument`, `--in-mem`; forward the rest |
+| CLI parsing | `src/cli/` | Parse `--help`, `--version`, `--instrument`, `--in-mem`, `--`; forward the rest |
 | Compile orchestration | `src/compilerlib/compiler.cpp` | Build args, create driver, execute jobs |
 | Toolchain resolution | `src/compilerlib/toolchain.cpp` | Resolve clang path, resource dir, sysroot, C++ mode |
 | Instrumentation passes | `src/compilerlib/instrumentation/` | Transform LLVM modules |
 | Frontend customization | `src/compilerlib/frontend/` | `OptNoneAction` wrapper |
 | Runtime library | `src/runtime/` | Implement `__ct_*` runtime hooks |
+| Runtime ABI | `include/coretrace/runtime_abi.h` | The single declaration of the compiler↔runtime contract |
+| Windows platform layer | `src/runtime/windows/` | Alloc, backtrace, env and vtable on Windows |
 
 ## Execution model
 
@@ -63,4 +65,26 @@ The design goal is fidelity to Clang driver behavior while allowing controlled i
 | `cc` | executable | CLI binary |
 | `compilerlib_static` | static lib | recommended embedding target |
 | `compilerlib_shared` | shared lib | optional embedding target |
-| `ct_instrument_runtime` | static lib | linked into instrumented outputs |
+| `ct_instrument_runtime` | static lib | linked into instrumented outputs; not built with `-DCORETRACE_COMPILER_BUILD_RUNTIME=OFF` |
+
+## The compiler/runtime boundary
+
+The passes never spell a runtime symbol by hand. `include/coretrace/runtime_abi.h` declares every
+entry point once; the passes read the name and the LLVM function type from it, and the runtime
+includes it before defining them. A definition that drifts from its prototype is a compile error,
+and a prototype without a definition is a link error of the runtime's own tests. See
+[[Runtime Library]].
+
+This is what makes the runtime splittable: allocation, the GC scan, vtable handling and
+environment reading each live in their own translation unit, with a Windows variant swapped in by
+CMake, without any of them being able to drift from what the compiler emits.
+
+## Platform coverage
+
+| Platform | Compiler | Runtime |
+|---|---|---|
+| Linux | yes | yes |
+| macOS | yes | yes, plus Objective-C tracking ([[Objective-C Support]]) |
+| Windows | yes | yes, with a platform layer ([[Windows Support]]) |
+
+LLVM 16 to 20 are supported; CI additionally builds `compilerlib` and `cc` against LLVM 16.

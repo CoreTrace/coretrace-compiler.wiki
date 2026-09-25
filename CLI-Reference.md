@@ -13,9 +13,22 @@ CoreTrace-specific flags are parsed first, and non-CoreTrace arguments are forwa
 | Flag | Effect |
 |------|--------|
 | `-h`, `--help` | Show help and exit |
+| `--version` | Print `CoreTrace Compiler <version> (LLVM <llvm version>)` and exit |
 | `--instrument` | Enable instrumentation pipeline and runtime linking |
 | `--in-mem`, `--in-memory` | Use `OutputMode::ToMemory` (LLVM IR string/stdout) |
 | `--` | Stop CoreTrace parsing; forward remaining args as-is |
+
+Running `cc` with no argument prints the help, like `--help`.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Argument error, or the compilation reported errors |
+
+Diagnostics are written to stderr; in `--in-mem` mode the IR goes to stdout, so the two can be
+redirected separately.
 
 ## Instrumentation module selection
 
@@ -79,6 +92,21 @@ Notes:
 - In `--in-mem` mode:
   - no linking is performed,
   - only a single compilation job is supported.
+- `--instrument` needs the runtime archives. They are looked up relative to `cc` itself (so an
+  installed prefix can be moved), then in `CT_RUNTIME_LIB_DIR`, then in the build tree. Without
+  them the run fails with `instrumentation runtime archives not found` — see
+  [[Getting Started]].
+
+## Environment variables read by `cc`
+
+| Variable | Purpose |
+|---|---|
+| `CT_RUNTIME_LIB_DIR` | Directory holding the runtime archives |
+| `CT_CLANG` | clang executable to drive |
+| `CT_CLANG_RESOURCE_DIR` | clang resource directory |
+
+Runtime behavior is configured by its own variables at **run** time, not here — see
+[[Runtime Library]] and [[Auto-Free GC]].
 
 ## Common examples
 
@@ -97,5 +125,10 @@ Notes:
 ./build/cc --instrument --ct-modules=vtable --ct-vcall-trace --ct-vtable-diag main.cpp -o app_vtable
 
 # ToMemory LLVM IR
-./build/cc --in-mem -emit-llvm main.c
+./build/cc --in-mem -S -emit-llvm main.c
+
+# Objective-C with allocation tracking (macOS)
+./build/cc --instrument --ct-modules=alloc -fobjc-arc -framework Foundation -o app main.m
 ```
+
+See [[Objective-C Support]] for what `alloc` and `trace` cover in Objective-C programs.
