@@ -62,6 +62,25 @@ env | rg '^CT_DISABLE_|^CT_EARLY_TRACE|^CT_SHADOW'
 
 `CT_DISABLE_TRACE` disables trace logs.
 
+### Error: instrumentation runtime archives not found
+
+`--instrument` could not locate both `libct_instrument_runtime` and `libcoretrace_logger`. A
+directory holding only one is skipped, not half-used.
+
+Checks:
+
+```bash
+echo "$CT_RUNTIME_LIB_DIR"
+ls <prefix>/lib/libct_instrument_runtime.a <prefix>/lib/libcoretrace_logger.a
+```
+
+Causes:
+- the build used `-DCORETRACE_COMPILER_BUILD_RUNTIME=OFF`, so no archive was built or installed;
+- an incomplete install, or `cc` moved away from its `../lib`.
+
+Fix: point `CT_RUNTIME_LIB_DIR` at a directory holding **both** archives. The full search order
+is in [[API Reference]].
+
 ### Expected auto-free but nothing is freed
 
 Confirm both layers:

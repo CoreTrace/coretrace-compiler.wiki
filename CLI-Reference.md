@@ -92,10 +92,11 @@ Notes:
 - In `--in-mem` mode:
   - no linking is performed,
   - only a single compilation job is supported.
-- `--instrument` needs the runtime archives. They are looked up relative to `cc` itself (so an
-  installed prefix can be moved), then in `CT_RUNTIME_LIB_DIR`, then in the build tree. Without
-  them the run fails with `instrumentation runtime archives not found` — see
-  [[Getting Started]].
+- `--instrument` needs the runtime archives. They are looked up in `CT_RUNTIME_LIB_DIR`, then
+  `<cc dir>/../lib` (installed layout), then `cc`'s own directory, then the build-tree paths
+  recorded at configure time — which is what lets an installed prefix be moved. A directory is
+  accepted only when it holds **both** archives; otherwise the run fails with
+  `instrumentation runtime archives not found`. See [[Getting Started]] and [[API Reference]].
 
 ## Environment variables read by `cc`
 

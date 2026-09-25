@@ -97,4 +97,30 @@ This pattern is used by `test/examples/test_extern_project.py`.
 |--------|-------|------|
 | `compilerlib_static` | `cc::compilerlib_static` | static |
 | `compilerlib_shared` | `cc::compilerlib_shared` | shared |
-| `ct_instrument_runtime` | none | static runtime |
+| `ct_instrument_runtime` | none | static runtime, **not built** with `-DCORETRACE_COMPILER_BUILD_RUNTIME=OFF` |
+
+## Embedding without the instrumentation runtime
+
+A consumer that only embeds `compilerlib` to produce LLVM IR does not need the runtime, and
+building it costs a coretrace-log fetch and a compile:
+
+```cmake
+set(CORETRACE_COMPILER_BUILD_RUNTIME OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(cc)
+```
+
+Neither the runtime nor coretrace-log is then fetched, built or installed; `compilerlib`, `cc`
+and the compilerlib unit tests still build. Instrumented compilation then needs a runtime built
+elsewhere, named through `CT_RUNTIME_LIB_DIR` — see [[Runtime Library]] and
+[[API Reference]] for the archive resolution order.
+
+## Pinning a version
+
+The example above tracks `main`. Pin a tag for a reproducible build:
+
+```cmake
+FetchContent_Declare(cc
+  GIT_REPOSITORY https://github.com/CoreTrace/coretrace-compiler.git
+  GIT_TAG        v0.8.0
+)
+```

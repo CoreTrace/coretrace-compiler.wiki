@@ -35,16 +35,35 @@ Search order is:
 ### Resource directory
 
 When not explicitly provided by user args:
-1. `clang::driver::Driver::GetResourcesPath(clang_path)`
-2. `CLANG_RESOURCE_DIR` compile definition fallback
+1. `CT_CLANG_RESOURCE_DIR` environment variable (must exist)
+2. `clang::driver::Driver::GetResourcesPath(clang_path)`
+3. `CLANG_RESOURCE_DIR` compile definition fallback
 
 ### Sysroot (macOS)
 
-When user did not provide one, `xcrun --show-sdk-path` is used and passed as `-isysroot <sdk>`.
+When the user did not provide one, `xcrun --show-sdk-path` is used and passed as
+`-isysroot <sdk>`.
+
+**The SDK path is computed once per process.** Spawning `xcrun` is by far the most expensive step
+of driver configuration and the SDK does not move while the process runs, so the answer is
+cached. This matters when `compilerlib` is embedded and `compile()` is called in a loop.
+
+The clang path is deliberately **not** cached: it honours `CT_CLANG`, which a library user may
+change between calls, and probing it only costs a few `stat` calls.
 
 ## C++ driver override rule
 
 If user already passed `--driver-mode`, auto-forcing is disabled to preserve explicit intent.
+
+## Environment overrides
+
+| Variable | Effect |
+|---|---|
+| `CT_CLANG` | The clang executable to drive; checked first, must exist |
+| `CT_CLANG_RESOURCE_DIR` | The clang resource directory; checked first, must exist |
+| `CT_RUNTIME_LIB_DIR` | Directory holding both runtime archives, for `--instrument` (see [[API Reference]]) |
+
+---
 
 ## Failure cases
 

@@ -79,6 +79,35 @@ bool resolveDriverConfig(
 
 Use this when embedding and you need toolchain decisions independent of full compile execution.
 
+### `RuntimeArchives` / `resolveRuntimeArchives()`
+
+```cpp
+struct RuntimeArchives
+{
+    std::string runtime;   // libct_instrument_runtime
+    std::string logger;    // libcoretrace_logger
+};
+
+bool resolveRuntimeArchives(RuntimeArchives& out, std::string& error);
+```
+
+Locates the instrumentation runtime archives linked into instrumented programs. This is what
+makes an installed prefix **relocatable**: nothing is baked in as an absolute path.
+
+Search order:
+
+1. `CT_RUNTIME_LIB_DIR`
+2. `<executable dir>/../lib` — the installed layout
+3. the executable's own directory
+4. the build-tree paths recorded at configure time
+
+**A directory is accepted only when it holds both archives.** A directory with just one is
+skipped rather than half-used, which is what turns a partial install into a clear
+`instrumentation runtime archives not found` instead of a confusing link error.
+
+With `-DCORETRACE_COMPILER_BUILD_RUNTIME=OFF` no archive is built or installed, so only step 1
+can succeed — see [[Runtime Library]].
+
 ## Instrumentation config API (`compilerlib/instrumentation/config.hpp`)
 
 ### `RuntimeConfig`
